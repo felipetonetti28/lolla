@@ -1,0 +1,21 @@
+{
+  "name": "Lolla Labs Casting",
+  "short_name": "Lolla",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#c9a84c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "aaa.jpg",
+      "sizes": "192x192",
+      "type": "aaa/jpg"
+    },
+    {
+      "src": "aaa.jpg",
+      "sizes": "512x512",
+      "type": "aaa/jpg"
+    }
+  ]
+}

@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lolla Labs — Casting Digital</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c9a84c">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f0eb;
+    --cream: #ede7dd;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --charcoal: #1c1c1c;
+    --muted: #6b6459;
+    --border: rgba(201,168,76,0.25);
+    --success: #4caf89;
+    --error: #c94c4c;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: .4;
+  }
+
+  /* HEADER */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,.85);
+    backdrop-filter: blur(16px);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .logo span { color: var(--white); font-weight: 400; font-style: italic; }
+  .header-tag {
+    font-size: .65rem;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: .35rem .8rem;
+    border-radius: 2rem;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(ellipse, rgba(201,168,76,.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: .65rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    animation: fadeUp .8s ease both;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 8vw, 6rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp .8s .1s ease both;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero p {
+    max-width: 480px;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    animation: fadeUp .8s .2s ease both;
+  }
+  .scroll-cue {
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    color: var(--muted); font-size: .65rem; letter-spacing: .2em; text-transform: uppercase;
+    animation: fadeUp .8s .4s ease both;
+    cursor: pointer;
+  }
+  .scroll-cue .line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: pulse 2s infinite;
+  }
+
+  /* FORM SECTION */
+  .section {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+  }
+  .section-label {
+    font-size: .6rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--gold);
+  }
+
+  /* STEP INDICATOR */
+  .steps {
+    display: flex;
+    gap: 0;
+    margin-bottom: 3rem;
+  }
+  .step-item {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    padding-bottom: 1rem;
+  }
+  .step-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--charcoal);
+    transition: background .4s;
+  }
+  .step-item.active::after { background: var(--gold); }
+  .step-item.done::after { background: var(--gold); opacity: .4; }
+  .step-num {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .7rem;
+    letter-spacing: 0;
+    margin-bottom: .4rem;
+    color: var(--muted);
+    transition: all .3s;
+  }
+  .step-item.active .step-num {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,.08);
+  }
+  .step-item.done .step-num {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--black);
+  }
+  .step-label {
+    display: block;
+    font-size: .6rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .step-item.active .step-label { color: var(--gold); }
+
+  /* FORM */
+  .form-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2.5rem;
+    animation: fadeUp .5s ease both;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .form-group { display: flex; flex-direction: column; gap: .5rem; }
+  .form-group.full { grid-column: 1 / -1; }
+  label {
+    font-size: .65rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  input, select, textarea {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 3px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem;
+    font-weight: 300;
+    padding: .8rem 1rem;
+    outline: none;
+    transition: border-color .25s;
+    width: 100%;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    background: rgba(201,168,76,.04);
+  }
+  select option { background: var(--charcoal); }
+  textarea { resize: vertical; min-height: 90px; }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: .6; }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 1px dashed rgba(201,168,76,.35);
+    border-radius: 4px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all .3s;
+    position: relative;
+    overflow: hidden;
+    background: rgba(201,168,76,.02);
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--gold);
+    background: rgba(201,168,76,.06);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+    padding: 0;
+  }
+  .upload-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+    opacity: .5;
+  }
+  .upload-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: .5rem;
+  }
+  .upload-sub {
+    font-size: .75rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .upload-sub strong { color: var(--gold); font-weight: 500; }
+
+  /* PREVIEW GRID */
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: .8rem;
+    margin-top: 1.5rem;
+  }
+  .preview-item {
+    position: relative;
+    border-radius: 3px;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    border: 1px solid var(--border);
+    animation: fadeUp .3s ease both;
+  }
+  .preview-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .preview-item .remove-btn {
+    position: absolute;
+    top: .4rem; right: .4rem;
+    width: 22px; height: 22px;
+    background: rgba(0,0,0,.75);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--white);
+    font-size: .7rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .preview-item .remove-btn:hover { background: var(--error); }
+  .preview-item .file-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: .4rem;
+    background: linear-gradient(transparent, rgba(0,0,0,.7));
+    font-size: .55rem;
+    color: rgba(255,255,255,.7);
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* PROGRESS */
+  .upload-progress {
+    display: none;
+    flex-direction: column;
+    gap: .5rem;
+    margin-top: 1rem;
+  }
+  .upload-progress.visible { display: flex; }
+  .progress-bar-track {
+    height: 2px;
+    background: rgba(255,255,255,.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width .3s;
+    width: 0%;
+  }
+  .progress-text { font-size: .7rem; color: var(--muted); }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    padding: .9rem 2rem;
+    border-radius: 3px;
+    border: none;
+    cursor: pointer;
+    transition: all .25s;
+    display: inline-flex; align-items: center; gap: .6rem;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--black);
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* SUCCESS */
+  .success-card {
+    text-align: center;
+    padding: 4rem 2rem;
+    animation: fadeUp .5s ease both;
+  }
+  .success-icon {
+    width: 70px; height: 70px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
+    animation: successPop .5s .2s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .success-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .success-card p { color: var(--muted); line-height: 1.7; max-width: 380px; margin: 0 auto 2rem; }
+  .protocol-tag {
+    display: inline-block;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    background: rgba(201,168,76,.1);
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    padding: .4rem 1rem;
+    color: var(--gold);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--charcoal);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem 1.5rem;
+    font-size: .8rem;
+    z-index: 1000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all .35s cubic-bezier(.34,1.56,.64,1);
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.error { border-color: var(--error); }
+  .toast.success { border-color: var(--success); }
+
+  /* SETUP MODAL */
+  .setup-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.85);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+  }
+  .setup-modal {
+    background: var(--charcoal);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2.5rem;
+    max-width: 540px;
+    width: 100%;
+    animation: fadeUp .4s ease both;
+  }
+  .setup-modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: .5rem;
+  }
+  .setup-modal p { color: var(--muted); font-size: .85rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .setup-modal .form-group { margin-bottom: 1rem; }
+  .code-block {
+    background: rgba(0,0,0,.5);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 3px;
+    padding: .8rem 1rem;
+    font-family: monospace;
+    font-size: .75rem;
+    color: var(--gold-light);
+    margin: 1rem 0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  /* ANIMS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .3; }
+  }
+  @keyframes successPop {
+    from { opacity: 0; transform: scale(.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    header { padding: 1.2rem 1.5rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-card { padding: 1.5rem; }
+    .preview-grid { grid-template-columns: repeat(3, 1fr); }
+    .form-actions { flex-direction: column-reverse; gap: 1rem; }
+    .form-actions .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP MODAL -->
+<div class="setup-overlay" id="setupOverlay">
+  <div class="setup-modal">
+    <p style="font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem">Configuração Inicial</p>
+    <h2>Conectar ao Supabase</h2>
+    <p>Insira as credenciais do seu projeto Supabase para ativar o banco de dados e o storage de imagens.</p>
+    <div class="form-group">
+      <label>Supabase URL</label>
+      <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co"/>
+    </div>
+    <div class="form-group">
+      <label>Anon / Public Key</label>
+      <input type="text" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."/>
+    </div>
+    <div style="margin-top:1.5rem;display:flex;gap:1rem;">
+      <button class="btn btn-primary" onclick="initSupabase()">Conectar</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('setupOverlay').style.display='none'">Usar Demo</button>
+    </div>
+    <p style="margin-top:1rem;font-size:.7rem;color:var(--muted)">Não tem um projeto? Veja o passo a passo abaixo no README.</p>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Lolla <span>Labs</span></div>
+  <div class="header-tag">Casting Digital 2026</div>
+</header>
+
+<!-- HERO -->
+<div class="hero" id="heroSection">
+  <div class="hero-eyebrow">Agência de Modelos — Processo Seletivo</div>
+  <h1>Seu <em>book</em>,<br/>sua história.</h1>
+  <p>Envie seu portfólio digital e seja avaliado pelos agentes da Lolla Labs. Processo 100% online, rápido e seguro.</p>
+  <div class="scroll-cue" onclick="document.getElementById('formSection').scrollIntoView({behavior:'smooth'})">
+    <div class="line"></div>
+    <span>Começar</span>
+  </div>
+</div>
+
+<!-- FORM SECTION -->
+<div class="section" id="formSection">
+  <div class="section-label">Inscrição</div>
+
+  <!-- STEPS -->
+  <div class="steps" id="stepsEl">
+    <div class="step-item active" id="step1">
+      <div class="step-num">01</div>
+      <span class="step-label">Dados</span>
+    </div>
+    <div class="step-item" id="step2">
+      <div class="step-num">02</div>
+      <span class="step-label">Medidas</span>
+    </div>
+    <div class="step-item" id="step3">
+      <div class="step-num">03</div>
+      <span class="step-label">Book</span>
+    </div>
+    <div class="step-item" id="step4">
+      <div class="step-num">04</div>
+      <span class="step-label">Envio</span>
+    </div>
+  </div>
+
+  <!-- STEP 1: DADOS PESSOAIS -->
+  <div class="form-card" id="formStep1">
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nome completo *</label>
+        <input type="text" id="nome" placeholder="Como você se apresenta"/>
+      </div>
+      <div class="form-group">
+        <label>Data de nascimento *</label>
+        <input type="date" id="nascimento"/>
+      </div>
+      <div class="form-group">
+        <label>Gênero</label>
+        <select id="genero">
+          <option value="">Selecione</option>
+          <option>Feminino</option>
+          <option>Masculino</option>
+          <option>Não binário</option>
+          <option>Prefiro não informar</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>E-mail *</label>
+        <input type="email" id="email" placeholder="seu@email.com"/>
+      </div>
+      <div class="form-group">
+        <label>WhatsApp *</label>
+        <input type="tel" id="telefone" placeholder="(11) 99999-9999"/>
+      </div>
+      <div class="form-group">
+        <label>Cidade</label>
+        <input type="text" id="cidade" placeholder="São Paulo"/>
+      </div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="estado">
+          <option value="">UF</option>
+          <option>SP</option><option>RJ</option><option>MG</option><option>RS</option>
+          <option>PR</option><option>SC</option><option>BA</option><option>PE</option>
+          <option>CE</option><option>GO</option><option>DF</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Instagram (opcional)</label>
+        <input type="text" id="instagram" placeholder="@seuhandle"/>
+      </div>
+    </div>
+    <div class="form-actions">
+      <span></span>
+      <button class="btn btn-primary" onclick="goStep(2)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: MEDIDAS -->
+  <div class="form-card" id="formStep2" style="display:none">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Altura (cm) *</label>
+        <input type="number" id="altura" placeholder="175" min="140" max="210"/>
+      </div>
+      <div class="form-group">
+        <label>Peso (kg)</label>
+        <input type="number" id="peso" placeholder="62" min="40" max="150"/>
+      </div>
+      <div class="form-group">
+        <label>Busto / Tórax (cm)</label>
+        <input type="number" id="busto" placeholder="88"/>
+      </div>
+      <div class="form-group">
+        <label>Cintura (cm)</label>
+        <input type="number" id="cintura" placeholder="68"/>
+      </div>
+      <div class="form-group">
+        <label>Quadril (cm)</label>
+        <input type="number" id="quadril" placeholder="92"/>
+      </div>
+      <div class="form-group">
+        <label>Calçado (BR)</label>
+        <input type="number" id="calcado" placeholder="38" min="30" max="48"/>
+      </div>
+      <div class="form-group">
+        <label>Cor dos olhos</label>
+        <select id="olhos">
+          <option value="">Selecione</option>
+          <option>Castanho</option><option>Preto</option><option>Verde</option>
+          <option>Azul</option><option>Mel/Âmbar</option><option>Cinza</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cor do cabelo</label>
+        <select id="cabelo">
+          <option value="">Selecione</option>
+          <option>Preto</option><option>Castanho escuro</option><option>Castanho claro</option>
+          <option>Loiro</option><option>Ruivo</option><option>Grisalho</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Experiências anteriores</label>
+        <textarea id="experiencias" placeholder="Desfile, editorial, comercial... Conte-nos sobre suas experiências ou se é sua primeira vez."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="goStep(1)">← Voltar</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: BOOK (FOTOS) -->
+  <div class="form-card" id="formStep3" style="display:none">
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.7">
+      Envie de <strong style="color:var(--white)">3 a 15 fotos</strong> do seu book. Use fotos de rosto, corpo inteiro e perfil. Formatos aceitos: JPG, PNG, WEBP. Máximo <strong style="color:var(--white)">5MB por foto</strong>.<br/>
+      <span style="color:var(--gold)">📱 No celular: acesse sua galeria tocando na área abaixo.</span>
+    </p>
+
+    <div class="upload-zone" id="uploadZone"
+      ondragover="event.preventDefault();this.classList.add('dragover')"
+      ondragleave="this.classList.remove('dragover')"
+      ondrop="handleDrop(event)">
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple
+             onchange="handleFiles(this.files)" capture="environment"/>
+      <span class="upload-icon">◈</span>
+      <div class="upload-title">Toque ou arraste suas fotos</div>
+      <div class="upload-sub">
+        <strong>JPG · PNG · WEBP</strong> — até 5MB cada<br/>
+        Mínimo 3 fotos · Máximo 15 fotos
+      </div>
+    </div>
+
+    <div class="preview-grid" id="previewGrid"></div>
+
+    <div class="upload-progress" id="uploadProgressEl">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="progress-text" id="progressText">Preparando...</span>
+        <span class="progress-text" id="progressCount">0/0</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="goStep(2)">← Voltar</button>
+      <button class="btn btn-primary" onclick="goStep(4)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: REVISÃO E ENVIO -->
+  <div class="form-card" id="formStep4" style="display:none">
+    <div id="reviewContent"></div>
+
+    <div style="margin:2rem 0;padding:1.5rem;background:rgba(201,168,76,.06);border:1px solid var(--border);border-radius:3px;">
+      <label style="display:flex;align-items:flex-start;gap:.8rem;cursor:pointer;letter-spacing:0;text-transform:none;font-size:.82rem;color:var(--white)">
+        <input type="checkbox" id="lgpdCheck" style="width:16px;height:16px;min-width:16px;margin-top:2px;cursor:pointer;padding:0;border-radius:2px;accent-color:var(--gold)"/>
+        Autorizo a Lolla Labs a armazenar e utilizar meus dados e imagens para fins de avaliação de casting, conforme a LGPD (Lei 13.709/18).
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="goStep(3)">← Voltar</button>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitForm()">
+        ✦ Enviar inscrição
+      </button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="successCard" style="display:none">
+    <div class="success-card">
+      <div class="success-icon">✦</div>
+      <h2>Inscrição enviada!</h2>
+      <p>Seu book foi recebido pelos agentes da Lolla Labs. Entraremos em contato em até <strong>5 dias úteis</strong> pelo e-mail e WhatsApp cadastrados.</p>
+      <div class="protocol-tag" id="protocolTag">Protocolo: #LOLLA-XXXX</div>
+      <div style="margin-top:2rem">
+        <button class="btn btn-ghost" onclick="resetForm()">Nova inscrição</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── SUPABASE CONFIG ───────────────────────────────────────────────
+let supabase = null;
+let SUPABASE_URL = localStorage.getItem('sb_url') || '';
+let SUPABASE_KEY = localStorage.getItem('sb_key') || '';
+
+function initSupabase() {
+  SUPABASE_URL = document.getElementById('sbUrl').value.trim();
+  SUPABASE_KEY = document.getElementById('sbKey').value.trim();
+  if (!SUPABASE_URL || !SUPABASE_KEY) { showToast('Preencha URL e Key do Supabase.', 'error'); return; }
+  try {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    localStorage.setItem('sb_url', SUPABASE_URL);
+    localStorage.setItem('sb_key', SUPABASE_KEY);
+    document.getElementById('setupOverlay').style.display = 'none';
+    showToast('Supabase conectado com sucesso!', 'success');
+  } catch(e) {
+    showToast('Erro ao conectar: ' + e.message, 'error');
+  }
+}
+
+// Try auto-connect from localStorage
+if (SUPABASE_URL && SUPABASE_KEY) {
+  try {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    document.getElementById('setupOverlay').style.display = 'none';
+  } catch(e) {}
+}
+
+// ─── STATE ─────────────────────────────────────────────────────────
+let currentStep = 1;
+let selectedFiles = [];
+
+// ─── STEPS ─────────────────────────────────────────────────────────
+function goStep(n) {
+  // Validate before going forward
+  if (n > currentStep) {
+    if (!validateStep(currentStep)) return;
+  }
+  // Update UI
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step' + i);
+    el.className = 'step-item';
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+  // Hide/show forms
+  ['formStep1','formStep2','formStep3','formStep4'].forEach((id,idx) => {
+    document.getElementById(id).style.display = (idx + 1 === n) ? 'block' : 'none';
+  });
+  if (n === 4) buildReview();
+  currentStep = n;
+  document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    const nome = document.getElementById('nome').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const tel = document.getElementById('telefone').value.trim();
+    const nasc = document.getElementById('nascimento').value;
+    if (!nome) { showToast('Informe seu nome completo.', 'error'); return false; }
+    if (!email || !email.includes('@')) { showToast('Informe um e-mail válido.', 'error'); return false; }
+    if (!tel) { showToast('Informe seu WhatsApp.', 'error'); return false; }
+    if (!nasc) { showToast('Informe sua data de nascimento.', 'error'); return false; }
+  }
+  if (step === 2) {
+    const altura = document.getElementById('altura').value;
+    if (!altura) { showToast('Informe sua altura.', 'error'); return false; }
+  }
+  if (step === 3) {
+    if (selectedFiles.length < 3) { showToast('Envie pelo menos 3 fotos do seu book.', 'error'); return false; }
+  }
+  return true;
+}
+
+// ─── FILE HANDLING ──────────────────────────────────────────────────
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('dragover');
+  handleFiles(e.dataTransfer.files);
+}
+
+function handleFiles(files) {
+  const arr = Array.from(files);
+  if (selectedFiles.length + arr.length > 15) {
+    showToast('Máximo de 15 fotos permitido.', 'error'); return;
+  }
+  arr.forEach(f => {
+    if (!['image/jpeg','image/png','image/webp'].includes(f.type)) {
+      showToast(`${f.name}: formato não suportado.`, 'error'); return;
+    }
+    if (f.size > 5 * 1024 * 1024) {
+      showToast(`${f.name}: arquivo maior que 5MB.`, 'error'); return;
+    }
+    selectedFiles.push(f);
+  });
+  renderPreviews();
+}
+
+function renderPreviews() {
+  const grid = document.getElementById('previewGrid');
+  grid.innerHTML = '';
+  selectedFiles.forEach((f, i) => {
+    const div = document.createElement('div');
+    div.className = 'preview-item';
+    const url = URL.createObjectURL(f);
+    div.innerHTML = `
+      <img src="${url}" alt="foto ${i+1}"/>
+      <button class="remove-btn" onclick="removeFile(${i})">✕</button>
+      <div class="file-overlay">${f.name}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function removeFile(i) {
+  selectedFiles.splice(i, 1);
+  renderPreviews();
+}
+
+// ─── REVIEW ─────────────────────────────────────────────────────────
+function buildReview() {
+  const g = id => document.getElementById(id).value;
+  const rows = [
+    ['Nome', g('nome')], ['E-mail', g('email')],
+    ['WhatsApp', g('telefone')], ['Nascimento', g('nascimento')],
+    ['Gênero', g('genero')], ['Cidade/UF', `${g('cidade')} / ${g('estado')}`],
+    ['Altura', g('altura') ? g('altura') + ' cm' : '—'],
+    ['Medidas (B/C/Q)', `${g('busto') || '—'} / ${g('cintura') || '—'} / ${g('quadril') || '—'} cm`],
+    ['Instagram', g('instagram') || '—'],
+    ['Fotos', selectedFiles.length + ' imagem(ns)'],
+  ];
+  let html = '<p style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem">Revisão</p>';
+  html += '<div style="display:grid;gap:.6rem">';
+  rows.forEach(([k,v]) => {
+    html += `<div style="display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.05)">
+      <span style="font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">${k}</span>
+      <span style="font-size:.85rem;text-align:right;max-width:60%">${v}</span>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('reviewContent').innerHTML = html;
+}
+
+// ─── SUBMIT ──────────────────────────────────────────────────────────
+async function submitForm() {
+  if (!document.getElementById('lgpdCheck').checked) {
+    showToast('Aceite os termos de uso para continuar.', 'error'); return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  const g = id => document.getElementById(id).value;
+  const protocol = 'LOLLA-' + Math.random().toString(36).substr(2,6).toUpperCase();
+
+  const modelData = {
+    protocol,
+    nome: g('nome'),
+    email: g('email'),
+    telefone: g('telefone'),
+    nascimento: g('nascimento'),
+    genero: g('genero'),
+    cidade: g('cidade'),
+    estado: g('estado'),
+    instagram: g('instagram'),
+    altura: Number(g('altura')) || null,
+    peso: Number(g('peso')) || null,
+    busto: Number(g('busto')) || null,
+    cintura: Number(g('cintura')) || null,
+    quadril: Number(g('quadril')) || null,
+    calcado: Number(g('calcado')) || null,
+    olhos: g('olhos'),
+    cabelo: g('cabelo'),
+    experiencias: g('experiencias'),
+    status: 'pendente',
+    created_at: new Date().toISOString(),
+  };
+
+  // DEMO MODE (sem Supabase)
+  if (!supabase) {
+    await simulateUpload();
+    showSuccess(protocol);
+    return;
+  }
+
+  try {
+    // 1. Insert model data
+    const { data: inserted, error: dbErr } = await supabase
+      .from('models')
+      .insert([modelData])
+      .select()
+      .single();
+
+    if (dbErr) throw dbErr;
+
+    const modelId = inserted.id;
+    const photoUrls = [];
+
+    // 2. Upload photos
+    const prog = document.getElementById('uploadProgressEl');
+    prog.classList.add('visible');
+    const total = selectedFiles.length;
+
+    for (let i = 0; i < total; i++) {
+      const file = selectedFiles[i];
+      const ext = file.name.split('.').pop();
+      const path = `books/${modelId}/${protocol}_${i+1}.${ext}`;
+
+      document.getElementById('progressText').textContent = `Enviando foto ${i+1} de ${total}...`;
+      document.getElementById('progressCount').textContent = `${i+1}/${total}`;
+      document.getElementById('progressFill').style.width = `${((i+1)/total)*100}%`;
+
+      const { error: storErr } = await supabase.storage
+        .from('model-books')
+        .upload(path, file, { contentType: file.type, upsert: false });
+
+      if (storErr) throw storErr;
+
+      const { data: urlData } = supabase.storage
+        .from('model-books')
+        .getPublicUrl(path);
+
+      photoUrls.push(urlData.publicUrl);
+    }
+
+    // 3. Update model with photo URLs
+    await supabase.from('models')
+      .update({ photos: photoUrls, photo_count: photoUrls.length })
+      .eq('id', modelId);
+
+    showSuccess(protocol);
+  } catch(err) {
+    showToast('Erro: ' + err.message, 'error');
+    btn.disabled = false;
+    btn.textContent = '✦ Enviar inscrição';
+  }
+}
+
+async function simulateUpload() {
+  const prog = document.getElementById('uploadProgressEl');
+  prog.classList.add('visible');
+  const total = selectedFiles.length;
+  for (let i = 0; i < total; i++) {
+    await new Promise(r => setTimeout(r, 400));
+    document.getElementById('progressText').textContent = `Simulando envio ${i+1} de ${total}...`;
+    document.getElementById('progressCount').textContent = `${i+1}/${total}`;
+    document.getElementById('progressFill').style.width = `${((i+1)/total)*100}%`;
+  }
+}
+
+function showSuccess(protocol) {
+  document.getElementById('stepsEl').style.display = 'none';
+  ['formStep1','formStep2','formStep3','formStep4'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById('successCard').style.display = 'block';
+  document.getElementById('protocolTag').textContent = 'Protocolo: #' + protocol;
+  document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+  showToast('Inscrição enviada com sucesso! ✦', 'success');
+}
+
+function resetForm() {
+  selectedFiles = [];
+  currentStep = 1;
+  document.getElementById('stepsEl').style.display = 'flex';
+  document.getElementById('successCard').style.display = 'none';
+  goStep(1);
+  document.querySelectorAll('input:not([type=checkbox]), select, textarea').forEach(el => el.value = '');
+  document.getElementById('previewGrid').innerHTML = '';
+  document.getElementById('uploadProgressEl').classList.remove('visible');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js")
+      .then(reg => console.log("Service Worker registrado:", reg))
+      .catch(err => console.log("Erro ao registrar SW:", err));
+  });
+}
+</script>
+</body>
+</html>
